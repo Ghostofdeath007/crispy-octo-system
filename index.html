@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نظام ديون الزبائن</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007bff"/>
+  <style>
+    body { font-family: 'Cairo', Arial, sans-serif; background:#f1f3f6; margin:0; padding:0; color:#333; }
+    header { background:#007bff; padding:20px; color:#fff; display:flex; align-items:center; justify-content:space-between; }
+    header img { height:50px; }
+    table { width:95%; margin:20px auto; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; }
+    th,td { padding:12px; text-align:center; border-bottom:1px solid #eee; }
+    th { background:#007bff; color:#fff; }
+    .btn { padding:6px 12px; margin:2px; border:none; border-radius:6px; cursor:pointer; }
+    .btn-primary { background:#007bff; color:#fff; }
+    .btn-danger { background:#dc3545; color:#fff; }
+    .btn-success { background:#28a745; color:#fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="logo.png" alt="شعار">
+      <h2>Tech Store A.M</h2>
+    </div>
+    <div id="reportDate"></div>
+  </header>
+  <h1 style="text-align:center;">📊 نظام إدارة ديون الزبائن</h1>
+  <form id="debtForm" style="text-align:center;">
+    <input type="text" id="name" placeholder="اسم الزبون" required>
+    <input type="text" id="phone" placeholder="رقم الهاتف" required>
+    <input type="number" id="total" placeholder="المبلغ الكلي" required>
+    <input type="number" id="paid" placeholder="المدفوع" value="0">
+    <button type="submit" class="btn btn-success">➕ إضافة</button>
+  </form>
+  <table id="debtTable">
+    <thead>
+      <tr>
+        <th>اسم الزبون</th>
+        <th>📞 الهاتف</th>
+        <th>المبلغ الكلي</th>
+        <th>المدفوع</th>
+        <th>المتبقي</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('serviceWorker.js');
+}
+let debts = JSON.parse(localStorage.getItem("debts")) || [];
+const tbody = document.querySelector("#debtTable tbody");
+const form = document.getElementById("debtForm");
+
+function updateTable(){
+  tbody.innerHTML="";
+  debts.forEach((d,i)=>{
+    let row = tbody.insertRow();
+    row.insertCell().innerText=d.name;
+    row.insertCell().innerText=d.phone;
+    row.insertCell().innerText=d.total;
+    row.insertCell().innerText=d.paid;
+    row.insertCell().innerText=d.total-d.paid;
+    let actions=row.insertCell();
+    let payBtn=document.createElement("button");
+    payBtn.innerText="💰 دفعة";
+    payBtn.className="btn btn-primary";
+    payBtn.onclick=()=>{let p=prompt("دفعة:");if(p){d.paid+=+p;save();}};
+    let fullBtn=document.createElement("button");
+    fullBtn.innerText="✅ دفع كامل";
+    fullBtn.className="btn btn-success";
+    fullBtn.onclick=()=>{d.paid=d.total;save();};
+    let delBtn=document.createElement("button");
+    delBtn.innerText="🗑 حذف";
+    delBtn.className="btn btn-danger";
+    delBtn.onclick=()=>{debts.splice(i,1);save();};
+    actions.append(payBtn,fullBtn,delBtn);
+  });
+}
+function save(){localStorage.setItem("debts",JSON.stringify(debts));updateTable();}
+form.onsubmit=(e)=>{
+  e.preventDefault();
+  debts.push({name:name.value,phone:phone.value,total:+total.value,paid:+paid.value});
+  form.reset();save();
+};
+updateTable();
+</script>
+</body>
+</html>
